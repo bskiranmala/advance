@@ -1,17 +1,183 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Real-Time Dashboard</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SNMP Performance Monitoring System</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-  <h1>Real-Time Dashboard (Scalable)</h1>
-  <p>Active Users: <span id="userCount">0</span></p>
-  <canvas id="chart" width="400" height="200"></canvas>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <h1>📊 SNMP Monitor</h1>
+          <span class="subtitle">Real-Time Performance Analysis</span>
+        </div>
+        <div class="header-stats">
+          <div class="stat-item">
+            <span class="stat-label">Connected Clients</span>
+            <span class="stat-value" id="clientCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Active Devices</span>
+            <span class="stat-value" id="deviceCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Active Alerts</span>
+            <span class="stat-value alert-count" id="alertCount">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
 
+  <!-- Alert Banner -->
+  <div id="alertBanner" class="alert-banner hidden">
+    <div class="container">
+      <div class="alert-content">
+        <span class="alert-icon">⚠️</span>
+        <span class="alert-message" id="alertMessage"></span>
+        <button class="alert-close" onclick="closeAlertBanner()">×</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Control Panel -->
+      <div class="control-panel">
+        <button class="btn btn-primary" onclick="showAddDeviceModal()">
+          ➕ Add Device
+        </button>
+        <button class="btn btn-secondary" onclick="refreshAllDevices()">
+          🔄 Refresh All
+        </button>
+        <button class="btn btn-secondary" onclick="showAlertsModal()">
+          🔔 View Alerts (<span id="alertCountBtn">0</span>)
+        </button>
+        <button class="btn btn-secondary" onclick="exportData()">
+          📥 Export Data
+        </button>
+        <button class="btn btn-secondary" onclick="clearAllAlerts()">
+          🗑️ Clear Alerts
+        </button>
+      </div>
+
+      <!-- Connection Status -->
+      <div id="connectionStatus" class="connection-status connecting">
+        <span class="status-dot"></span>
+        <span class="status-text">Connecting to server...</span>
+      </div>
+
+      <!-- Devices Container -->
+      <div id="devicesContainer" class="devices-container">
+        <!-- Device cards will be dynamically inserted here -->
+      </div>
+
+      <!-- No Devices Message -->
+      <div id="noDevices" class="no-devices hidden">
+        <div class="no-devices-content">
+          <span class="no-devices-icon">📡</span>
+          <h2>No Devices Configured</h2>
+          <p>Add a device to start monitoring system performance</p>
+          <button class="btn btn-primary" onclick="showAddDeviceModal()">Add Your First Device</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Device Modal -->
+  <div id="addDeviceModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add New Device</h2>
+        <button class="modal-close" onclick="closeAddDeviceModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="addDeviceForm" onsubmit="addDevice(event)">
+          <div class="form-group">
+            <label for="deviceId">Device ID *</label>
+            <input type="text" id="deviceId" required placeholder="e.g., server-01">
+          </div>
+          <div class="form-group">
+            <label for="deviceName">Device Name *</label>
+            <input type="text" id="deviceName" required placeholder="e.g., Production Server">
+          </div>
+          <div class="form-group">
+            <label for="deviceHost">IP Address *</label>
+            <input type="text" id="deviceHost" required placeholder="e.g., 192.168.1.100">
+          </div>
+          <div class="form-group">
+            <label for="deviceCommunity">SNMP Community String</label>
+            <input type="text" id="deviceCommunity" placeholder="public (default)">
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeAddDeviceModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Device</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts Modal -->
+  <div id="alertsModal" class="modal hidden">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h2>Alert History</h2>
+        <button class="modal-close" onclick="closeAlertsModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="alertsList" class="alerts-list">
+          <!-- Alerts will be dynamically inserted here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Export Data</h2>
+        <button class="modal-close" onclick="closeExportModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="exportDevice">Select Device</label>
+          <select id="exportDevice" class="form-control">
+            <!-- Options will be populated dynamically -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="exportFormat">Export Format</label>
+          <select id="exportFormat" class="form-control">
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeExportModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="performExport()">Export</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 SNMP Performance Monitoring System | Real-Time Cloud Computing Analysis</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
   <script src="/socket.io/socket.io.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>

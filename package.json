@@ -1,17 +1,25 @@
 {
-  "name": "real-time-dashboard-advanced-with-readme",
+  "name": "snmp-performance-monitoring-system",
   "version": "1.0.0",
-  "description": "🚀 Scalable Real-Time Web Application built with: - **Node.js** - **Express.js** - **Socket.IO** (WebSocket communication) - **Redis** (WebSocket scaling) - **Chart.js** (Frontend data visualization)",
+  "description": "🚀 Real-Time Performance Monitoring and Analysis of Cloud Computing System using SNMP - Monitor CPU, Memory, Network, Disk, and Battery metrics across multiple systems with real-time alerts and visualization",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node server.js"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bskiranmala/advance.git"
   },
-  "keywords": [],
+  "keywords": [
+    "snmp",
+    "monitoring",
+    "performance",
+    "real-time",
+    "dashboard",
+    "network-management"
+  ],
   "author": "",
   "license": "ISC",
   "bugs": {
@@ -20,8 +28,7 @@
   "homepage": "https://github.com/bskiranmala/advance#readme",
   "dependencies": {
     "express": "^5.1.0",
-    "redis": "^5.1.1",
-    "socket.io": "^4.8.1",
-    "socket.io-redis": "^5.2.0"
+    "net-snmp": "^3.11.2",
+    "socket.io": "^4.8.1"
   }
 }
